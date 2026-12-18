@@ -44,6 +44,13 @@ http://localhost:4173/
 
 `npm run build` 之后把 **`dist/` 整个目录** 上传到任意静态托管即可（全部为相对路径，放在子目录下也能工作）。`images/` 原始大图和 `node_modules/` 不需要部署。
 
+#### GitHub Pages
+
+仓库已配置 GitHub Actions 自动部署（`.github/workflows/deploy.yml`）：推送到 `main` 分支或在 Actions 页面手动触发工作流时，会自动执行 `npm ci && npm run build`，并把 `dist/` 发布到 GitHub Pages。
+
+- 线上地址：<https://unknowncoder-404.github.io/swipe-dish/>
+- 仓库设置：**Settings → Pages → Build and deployment → Source** 需选择 **GitHub Actions**
+
 安装为应用：在 Chrome / Edge 地址栏或菜单里选择「安装刷菜 / 将此站点作为应用安装」；Android Chrome 会提示「添加到主屏幕」，iOS Safari 可「共享 → 添加到主屏幕」。
 
 ---
