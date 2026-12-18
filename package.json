@@ -1,0 +1,21 @@
+{
+  "name": "shuacai",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "description": "刷菜 · 像刷短视频一样刷菜谱的离线 PWA",
+  "scripts": {
+    "assets": "node scripts/generate-assets.mjs",
+    "build": "node scripts/generate-assets.mjs && node scripts/build.mjs",
+    "start": "npm run build && node scripts/serve.mjs dist",
+    "serve": "node scripts/serve.mjs dist",
+    "test": "npm run build && node scripts/test-recommend.mjs && node scripts/test-e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0",
+    "sharp": "^0.34.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

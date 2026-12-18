@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "刷菜 · 今天吃什么",
+  "short_name": "刷菜",
+  "description": "像刷短视频一样刷菜谱。314 道本地家常菜谱，手指划几下就知道今天吃什么。纯本地离线 PWA，不联网、不登录、不追踪。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100c09",
+  "theme_color": "#100c09",
+  "categories": [
+    "food",
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "version": "0.3.1"
+}

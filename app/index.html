@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>刷菜 · 今天吃什么</title>
+  <meta name="description" content="像刷短视频一样刷菜谱。314 道本地家常菜谱，手指划几下就知道今天吃什么。纯本地离线 PWA。">
+  <meta name="theme-color" content="#100c09">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="刷菜">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-view="feed">
+  <!-- 线性图标 sprite（全部内联，无外部资源） -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.3" cy="8.3" r=".95" fill="currentColor" stroke="none"/><circle cx="15.7" cy="8.3" r=".95" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="8.3" cy="15.7" r=".95" fill="currentColor" stroke="none"/><circle cx="15.7" cy="15.7" r=".95" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3M14 3v4M8 10v4M16 17v4"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3z"/><path d="m19 15 .9 2.3 2.1.8-2.1.8L19 21l-.9-2.1-2.1-.8 2.1-.8L19 15z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c-.8-1.2.8-1.8 0-3M13 7c-.8-1.2.8-1.8 0-3M17 7c-.8-1.2.8-1.8 0-3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v15a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 1 2 16z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v15a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 0 22 16z"/></symbol>
+  </svg>
+
+  <!-- 随当前菜谱变化的氛围背景 -->
+  <div class="ambient" id="ambient" aria-hidden="true">
+    <div class="ambient-layer" id="ambientA"></div>
+    <div class="ambient-layer" id="ambientB"></div>
+    <div class="ambient-veil"></div>
+  </div>
+
+  <div class="app" id="app" data-view="feed">
+    <main class="views">
+      <!-- 刷菜：整屏菜谱卡片 + 底部操作栏 -->
+      <section class="view view-feed is-active" id="view-feed" aria-label="刷菜">
+        <span class="sr-only" id="feedStatus" role="status" aria-live="polite"></span>
+
+        <div class="feed-layout">
+          <div class="preset-strip" id="presetStrip" role="tablist" aria-label="场景预设"></div>
+
+          <div class="stage-wrap" id="stageWrap">
+            <div class="stage" id="stage">
+              <div class="card card-prev" id="cardPrev" aria-hidden="true"></div>
+              <div class="card card-next" id="cardNext" aria-hidden="true"></div>
+              <div class="card card-current" id="cardCurrent"></div>
+            </div>
+
+            <div class="gesture-hint" id="gestureHint" aria-hidden="true">
+              <svg class="icon gh-arrow" aria-hidden="true"><use href="#i-chevron-up"></use></svg>
+              <span class="gh-mobile">上滑下一道 · 轻点看全图 · 双击喜欢</span>
+              <span class="gh-desktop">拖动或滚轮切换 · 轻点看全图 · 双击喜欢</span>
+            </div>
+
+            <div class="feed-empty" id="feedEmpty" hidden>
+              <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-bowl"></use></svg></div>
+              <h3>这个组合太严格了</h3>
+              <p id="feedEmptyDesc">当前条件下没有匹配的菜谱。放宽一点口味，马上就有菜端上来。</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" id="feedEmptyReset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>重置全部条件</button>
+                <button class="btn btn-soft" id="feedEmptyFilter" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>调口味</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="bottombar" aria-label="底部操作栏">
+          <div class="bottombar-inner">
+            <button class="bar-btn" id="goMineBtn" type="button" aria-label="打开我的餐桌" title="我的餐桌">
+              <svg class="icon" aria-hidden="true"><use href="#i-bowl"></use></svg>
+              <span>我的餐桌</span>
+            </button>
+            <button class="bar-btn" id="luckyBtn" type="button" aria-label="手气不错，帮我选一道菜" title="手气不错">
+              <svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg>
+              <span>手气不错</span>
+            </button>
+            <button class="bar-btn" id="filterBtn" type="button" aria-label="调口味" title="调口味">
+              <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+              <span>调口味</span>
+              <span class="bar-badge filter-badge" id="filterBadge" hidden>0</span>
+            </button>
+            <button class="bar-btn bar-primary" id="barDecide" type="button" aria-label="就吃它">
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span>就吃它</span>
+            </button>
+          </div>
+        </nav>
+      </section>
+
+      <!-- 我的餐桌 -->
+      <section class="view view-mine" id="view-mine" aria-label="我的餐桌">
+        <header class="mine-nav">
+          <div class="mine-nav-inner">
+            <button class="back-btn" id="mineBackBtn" type="button" aria-label="返回刷菜" title="返回刷菜">
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+            </button>
+            <span class="mine-nav-title">我的餐桌</span>
+          </div>
+        </header>
+        <div class="page">
+          <header class="page-head">
+            <h1>想吃的、拍板的，都在这</h1>
+            <p class="page-sub">喜欢就双击卡片或点 ♥，拍板就点「就吃它」。清单、决定与口味偏好只保存在这台设备上。</p>
+          </header>
+
+          <div class="mine-top">
+            <section class="panel taste-panel" aria-labelledby="tasteTitle">
+              <div class="panel-head">
+                <h2 id="tasteTitle"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>口味画像</h2>
+                <span class="panel-note">越刷越懂你</span>
+              </div>
+              <div class="taste-body" id="tasteBody"></div>
+            </section>
+          </div>
+
+          <div class="mine-tabs" role="tablist" aria-label="我的记录">
+            <button class="mine-tab is-active" data-mine-tab="favorites" role="tab" type="button" aria-selected="true">想吃清单 <span class="tab-count" id="tabCountFav">0</span></button>
+            <button class="mine-tab" data-mine-tab="decisions" role="tab" type="button" aria-selected="false">最近决定 <span class="tab-count" id="tabCountDec">0</span></button>
+            <button class="mine-tab" data-mine-tab="dislikes" role="tab" type="button" aria-selected="false">不想吃 <span class="tab-count" id="tabCountDis">0</span></button>
+          </div>
+          <div class="mine-body" id="mineBody"></div>
+
+          <div class="danger-row">
+            <div>
+              <strong>重置口味数据</strong>
+              <span>清空想吃清单、决定记录与口味偏好，不会影响离线缓存。</span>
+            </div>
+            <button class="btn btn-ghost-danger" id="resetDataBtn" type="button">重置</button>
+          </div>
+          <footer class="page-foot">刷菜 v0.3.1 · 本地离线 PWA · 不联网、不登录、不追踪</footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 调口味 -->
+  <dialog class="sheet-dialog" id="filterDialog" aria-labelledby="filterTitle">
+    <div class="sheet-panel filter-panel">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">调口味</p>
+          <h2 id="filterTitle">今天想吃什么？</h2>
+        </div>
+        <button class="icon-close" data-close-dialog type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </header>
+      <div class="filter-body">
+        <section class="filter-section">
+          <div class="filter-label"><h3>类别</h3><span>可多选，不选就是全部</span></div>
+          <div class="filter-chips" id="filterCats"></div>
+        </section>
+        <section class="filter-section">
+          <div class="filter-label"><h3>最多用时</h3><span>按估算时间筛选</span></div>
+          <div class="segmented" id="filterTime" role="radiogroup" aria-label="最多用时"></div>
+        </section>
+        <section class="filter-section">
+          <div class="filter-label"><h3>辣度</h3><span>按菜名估算，仅供参考</span></div>
+          <div class="segmented" id="filterSpicy" role="radiogroup" aria-label="辣度"></div>
+        </section>
+        <p class="filter-note"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>当前场景：<span id="filterScene">随便刷刷</span>，选完后会按你的口味重新洗牌</p>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn btn-ghost" id="filterReset" type="button">重置</button>
+        <button class="btn btn-primary btn-grow" id="filterApply" type="button">看看这 314 道</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 就吃它 -->
+  <dialog class="modal-dialog" id="decideDialog" aria-labelledby="decideTitle">
+    <div class="modal-panel decide-panel">
+      <div class="confetti" id="decideConfetti" aria-hidden="true"></div>
+      <button class="icon-close modal-close" data-close-dialog type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <p class="eyebrow" id="decideKicker">晚餐 · 已拍板</p>
+      <h2 id="decideTitle">就它了！</h2>
+      <p class="decide-sub" id="decideSub">今日份的难题，解决。</p>
+      <div class="decide-recipe">
+        <div class="decide-thumb" id="decideThumb"></div>
+        <div class="decide-info">
+          <span class="cat-chip" id="decideCat">荤菜</span>
+          <h3 id="decideName">—</h3>
+          <div class="meta-line" id="decideMeta"></div>
+          <div class="tag-row" id="decideTags"></div>
+        </div>
+      </div>
+      <div class="decide-actions">
+        <button class="btn btn-primary btn-big btn-full" id="decideCook" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>看完整做法</button>
+        <div class="decide-secondary">
+          <button class="btn btn-soft btn-grow" id="decideFav" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span>加入想吃清单</span></button>
+          <button class="btn btn-ghost" id="decideLater" type="button">再想想</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 手气不错 -->
+  <dialog class="modal-dialog" id="luckyDialog" aria-labelledby="luckyTitle">
+    <div class="modal-panel lucky-panel">
+      <button class="icon-close modal-close" data-close-dialog type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>选择困难？交给手气</p>
+      <h2 id="luckyTitle">手气不错</h2>
+      <div class="roulette" id="roulette">
+        <div class="roulette-frame" id="rouletteFrame">
+          <img id="rouletteImg" alt="" draggable="false">
+          <div class="roulette-shine" aria-hidden="true"></div>
+        </div>
+        <div class="roulette-info" id="rouletteInfo" aria-live="polite">
+          <h3 id="rouletteName">正在翻菜谱…</h3>
+          <div class="meta-line" id="rouletteMeta"></div>
+        </div>
+      </div>
+      <p class="lucky-status" id="luckyStatus">正在翻菜谱…</p>
+      <div class="lucky-actions" id="luckyActions" hidden>
+        <button class="btn btn-primary btn-big btn-full" id="luckyDecide" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>就吃它</button>
+        <div class="lucky-row">
+          <button class="btn btn-soft btn-grow" id="luckyAgain" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>再摇一次</button>
+          <button class="btn btn-ghost btn-grow" id="luckyBack" type="button">回去自己刷</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 确认 -->
+  <dialog class="modal-dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="modal-panel confirm-panel">
+      <h2 id="confirmTitle">重置口味数据？</h2>
+      <p id="confirmDesc"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost btn-grow" id="confirmCancel" type="button">取消</button>
+        <button class="btn btn-danger btn-grow" id="confirmOk" type="button">确认重置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 完整菜谱图片：单击卡片进入，单击还原，双击喜欢 -->
+  <div class="fullview" id="fullView" role="dialog" aria-modal="true" aria-label="完整菜谱图片" hidden>
+    <img class="fullview-img" id="fullViewImg" alt="" draggable="false">
+    <div class="fullview-hint" id="fullViewHint" aria-hidden="true">单击还原 · 双击喜欢</div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button class="toast-action" id="toastAction" type="button" hidden>撤销</button>
+  </div>
+
+  <!-- 启动遮罩 -->
+  <div class="boot" id="boot">
+    <div class="boot-inner">
+      <div class="boot-logo">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="boot-bg" x1="70" y1="16" x2="450" y2="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8C48"/><stop offset=".55" stop-color="#FA5A2A"/><stop offset="1" stop-color="#DC3819"/></linearGradient>
+            <linearGradient id="boot-bowl" x1="256" y1="270" x2="256" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFCF5"/><stop offset="1" stop-color="#FFE3BC"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="118" fill="url(#boot-bg)"/>
+          <g>
+            <path d="M204 196c-17-22 15-35-2-60M258 188c-17-24 15-39-2-66M312 196c-17-22 15-35-2-60" fill="none" stroke="#FFF6E6" stroke-width="17" stroke-linecap="round"/>
+            <rect x="188" y="394" width="136" height="34" rx="17" fill="#FFE3BC"/>
+            <path d="M114 270h284c-7 84-61 140-142 140s-135-56-142-140z" fill="url(#boot-bowl)"/>
+            <rect x="88" y="228" width="336" height="54" rx="27" fill="#FFFCF5"/>
+            <path d="M256 366c-11-13-40-28-40-53 0-16 13-28 28-28 9 0 16 5 20 12 4-7 11-12 20-12 15 0 28 12 28 28 0 25-29 40-40 53l-8 9-8-9z" fill="#FA5A2A"/>
+          </g>
+        </svg>
+      </div>
+      <p class="boot-name">刷菜</p>
+      <p class="boot-msg" id="bootMsg">正在把菜谱摆上桌…</p>
+      <button class="btn btn-primary" id="bootRetry" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>重新加载</button>
+    </div>
+  </div>
+
+  <script>
+    // 直接双击 index.html（file://）时，浏览器会拦截 ES Module 与 Service Worker；给出明确提示
+    if (location.protocol === 'file:') {
+      var bootMsgEl = document.getElementById('bootMsg');
+      if (bootMsgEl) {
+        bootMsgEl.textContent = '请通过本地服务器打开：在项目目录运行 npm start，然后访问终端提示的 http://localhost:4173/';
+      }
+    }
+  </script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
